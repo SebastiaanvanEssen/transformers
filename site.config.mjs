@@ -10,7 +10,10 @@ export default {
     { name: "Spotify", url: "https://open.spotify.com/show/72tJ0PmeVS62qJQHwiZKn8" },
     { name: "Apple Podcasts", url: "https://podcasts.apple.com/nl/podcast/transformers/id1742980846" },
     { name: "YouTube", url: "https://www.youtube.com/playlist?list=PLS-KnJtClMf4" },
+    { name: "Deezer", url: "https://www.deezer.com/nl/show/6134565" },
   ],
+  // Nummers van de show per platform, om links per aflevering op te zoeken.
+  showIds: { spotify: "72tJ0PmeVS62qJQHwiZKn8", apple: "1742980846", youtube: "PLS-KnJtClMf4", deezer: "6134565" },
   companyUrl: "https://www.t-systems.com/nl/nl",
   // Officieel logo (wit). Een eigen bestand src/logo.svg gaat voor.
   logoUrl: "https://www.t-systems.com/resource/crblob/1027474/b217473c50948ba19c36f965d1fd38f2/logo-t-systems-sans-serif-white-svg-data.svg",

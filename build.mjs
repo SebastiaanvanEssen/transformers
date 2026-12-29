@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import config from "./site.config.mjs";
 import { parseFeed } from "./src/feed.mjs";
-import { renderAbout, renderPage } from "./src/page.mjs";
+import { findLinks } from "./src/platforms.mjs";
+import { renderAbout, renderEpisode, renderPage } from "./src/page.mjs";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 
@@ -30,7 +31,12 @@ await mkdir("dist/img", { recursive: true });
 await mkdir(".cache", { recursive: true });
 
 const xml = process.env.FEED_FILE ? await readFile(process.env.FEED_FILE, "utf8") : (await get(config.feedUrl)).toString("utf8");
-const { cover, episodes } = parseFeed(xml);
+const state = JSON.parse(await readFile(".cache/state.json", "utf8").catch(() => "{}"));
+const { cover, episodes } = parseFeed(xml, state.slugs);
+state.slugs = Object.fromEntries(episodes.filter((e) => e.guid).map((e) => [e.guid, e.slug]));
+const seeds = JSON.parse(await readFile("platform-links.json", "utf8"));
+const links = await findLinks({ episodes, seeds, showIds: config.showIds, cache: state, get: (url) => get(url, process.env.FEED_FILE ? 1 : 2) });
+await writeFile(".cache/state.json", JSON.stringify(state));
 
 // Afbeeldingen verkleinen en zelf hosten; originelen blijven in .cache
 async function image(url, size, type = "webp") {
@@ -53,7 +59,10 @@ const coverArt = await image(cover, 640);
 const og = await image(cover, 1200, "jpg");
 const fallback = await image(cover, 400);
 for (let i = 0; i < episodes.length; i += 6)
-  await Promise.all(episodes.slice(i, i + 6).map(async (e) => { e.art = (await image(e.image, 400)) || fallback; }));
+  await Promise.all(episodes.slice(i, i + 6).map(async (e) => { e.art = (await image(e.image, 400)) || fallback;
+    e.artLarge = (await image(e.image, 800)) || coverArt;
+    e.og = await image(e.image, 800, "jpg");
+  }));
 
 let logo = "logo.svg";
 try {
@@ -69,12 +78,17 @@ for (const f of ["style.css", "app.js", "favicon.svg"]) await copyFile(`src/${f}
 await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "dist/inter.woff2");
 // Versiecode in de links, zodat browsers na een wijziging nooit oude opmaak tonen
 const v = "?v=" + createHash("sha256").update(await readFile("src/style.css")).update(await readFile("src/app.js")).digest("hex").slice(0, 8);
-const page = { v, config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
+const page = { v, config, links, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
 await mkdir("dist/over", { recursive: true });
 await writeFile("dist/index.html", renderPage(page));
 await writeFile("dist/over/index.html", renderAbout(page));
+for (const [i, e] of episodes.entries()) {
+  await mkdir(`dist/afleveringen/${e.slug}`, { recursive: true });
+  await writeFile(`dist/afleveringen/${e.slug}/index.html`, renderEpisode(page, i));
+}
 
-const urls = [["", episodes[0].date.toISOString().slice(0, 10)], ["over/"]];
+const date = (e) => e.date.toISOString().slice(0, 10);
+const urls = [["", date(episodes[0])], ["over/"], ...episodes.map((e) => [`afleveringen/${e.slug}/`, date(e)])];
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([path, mod]) => `<url><loc>${new URL(path, config.siteUrl)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`).join("\n")}
@@ -82,3 +96,7 @@ ${urls.map(([path, mod]) => `<url><loc>${new URL(path, config.siteUrl)}</loc>${m
 `);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${new URL("sitemap.xml", config.siteUrl)}\n`);
 console.log(`Klaar: ${episodes.length} afleveringen, ${episodes.filter((e) => e.art && e.art !== fallback).length} met eigen afbeelding, logo: ${logo ? "ja" : "nee"}`);
+for (const id of ["spotify", "apple", "youtube", "deezer"]) {
+  const missing = episodes.filter((e) => !links[e.slug][id]).map((e) => e.slug);
+  console.log(`Links ${id}: ${episodes.length - missing.length} van ${episodes.length}${missing.length ? `, ontbreekt: ${missing.join(", ")}` : ""}`);
+}

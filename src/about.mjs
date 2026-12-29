@@ -19,7 +19,7 @@ export const about = {
   ],
   faq: [
     ["Luisteren", [
-      ["Waar kan ik Transformers beluisteren?", () => "Op deze site, en gratis op Spotify, Apple Podcasts en YouTube."],
+      ["Waar kan ik Transformers beluisteren?", () => "Op deze site, en gratis op Spotify, Apple Podcasts, YouTube en Deezer."],
       ["Hoe lang duurt een aflevering en hoe vaak verschijnt er een?", () => "De meeste afleveringen duren 30 tot 45 minuten. Er is geen vast schema. Volg de podcast in je app, dan zie je een nieuwe aflevering vanzelf."],
       ["Zijn er ook Engelstalige afleveringen?", (link) => `Ja. De meeste gesprekken zijn in het Nederlands, maar die met ${link("Joop Jansen", "CFO Joop Jansen van Deutsche Telekom IT")} en ${link("koffiefabrikant", "Oscar Rodrigues van JDE Peet's")} zijn in het Engels.`],
       ["Wij brengen IT en OT samen. Welke aflevering past daarbij?", (link) => `Begin met ${link("Cosun", "het gesprek met agri-coöperatie Cosun")}. Daarin staat precies die beweging centraal.`],

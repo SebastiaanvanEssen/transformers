@@ -15,6 +15,7 @@ Website van de podcast Transformers van T-Systems. Alle afleveringen komen uit d
 | Titels en teksten van afleveringen | In de podcasthost; de site neemt ze over |
 | Introtekst, platformlinks, footer | `site.config.mjs` |
 | Pagina Over en veelgestelde vragen | `src/about.mjs` |
+| Links per aflevering naar Spotify en YouTube | Automatisch; `platform-links.json` is de vaste lijst en aanvulling |
 | Vormgeving | `src/style.css` |
 | Logo | Wordt opgehaald van t-systems.com; een eigen `src/logo.svg` gaat voor |
 

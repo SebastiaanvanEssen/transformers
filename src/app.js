@@ -6,8 +6,8 @@
   const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
   const texts = items.map((el) => norm([$("h3", el), ...el.querySelectorAll(".body > p")].map((n) => n.textContent).join(" ")));
   const input = $(".search input");
-  $(".search").hidden = false;
-  input.addEventListener("input", () => {
+  if (input) $(".search").hidden = false;
+  input?.addEventListener("input", () => {
     const words = norm(input.value).split(/\s+/).filter(Boolean);
     let hits = 0;
     items.forEach((el, i) => { el.hidden = !words.every((w) => texts[i].includes(w)); hits += !el.hidden; });
@@ -24,7 +24,7 @@
     return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
   };
   const total = () => (Number.isFinite(audio.duration) && audio.duration) || Number(current?.dataset.seconds) || 0;
-  const name = (btn) => $("h3", btn.closest(".ep")).textContent;
+  const name = (btn) => btn.dataset.title;
 
   function sync() {
     const on = !audio.paused;
@@ -61,8 +61,8 @@
     player.hidden = false;
     document.body.classList.add("playing");
     if ("mediaSession" in navigator) {
-      const img = $("img", btn.closest(".ep"));
-      navigator.mediaSession.metadata = new MediaMetadata({ title: name(btn), artist: "T-Systems", album: "Transformers", artwork: img ? [{ src: img.src }] : [] });
+      const art = btn.dataset.art;
+      navigator.mediaSession.metadata = new MediaMetadata({ title: name(btn), artist: "T-Systems", album: "Transformers", artwork: art ? [{ src: new URL(art, location).href }] : [] });
     }
     time(); start();
   }

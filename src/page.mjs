@@ -1,4 +1,5 @@
 import { about } from "./about.mjs";
+import { PLATFORMS } from "./platforms.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const day = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
@@ -9,18 +10,22 @@ const art = (src, size, attrs = "") => src
   ? `<img src="${esc(src)}" width="${size}" height="${size}" alt="" ${attrs}>`
   : `<span class="noart" aria-hidden="true"></span>`;
 
+const page = (e) => `afleveringen/${e.slug}/`;
+const meta = (e) => `<p class="meta"><time datetime="${e.date.toISOString()}">${day.format(e.date)}</time>${e.seconds ? `<span>${Math.max(1, Math.round(e.seconds / 60))} minuten</span>` : ""}</p>`;
+const playButton = (e, base) => `<a class="btn play" href="${esc(e.audio)}" data-seconds="${e.seconds}" data-title="${esc(e.title)}"${e.art ? ` data-art="${base}${esc(e.art)}"` : ""} aria-label="Beluister: ${esc(e.title)}">${play}<span class="label">Beluister</span></a>`;
+
 const episode = (e, i) => `
       <li class="ep" id="${esc(e.slug)}">
-        <div class="art">${art(e.art, 400, i > 2 ? 'loading="lazy"' : "")}</div>
+        <a class="art" href="${page(e)}" tabindex="-1" aria-hidden="true">${art(e.art, 400, i > 2 ? 'loading="lazy"' : "")}</a>
         <div class="body">
-          <p class="meta"><time datetime="${e.date.toISOString()}">${day.format(e.date)}</time>${e.seconds ? `<span>${Math.max(1, Math.round(e.seconds / 60))} minuten</span>` : ""}</p>
-          <h3><a href="#${esc(e.slug)}">${esc(e.title)}</a></h3>
+          ${meta(e)}
+          <h3><a href="${page(e)}">${esc(e.title)}</a></h3>
           ${e.text.map((p) => `<p>${esc(p)}</p>`).join("\n          ")}
-          <a class="btn play" href="${esc(e.audio)}" data-seconds="${e.seconds}" aria-label="Beluister: ${esc(e.title)}">${play}<span class="label">Beluister</span></a>
+          ${playButton(e, "")}
         </div>
       </li>`;
 
-const player = (v = "") => `
+const player = (v = "", base = "") => `
 <section class="player" aria-label="Speler" hidden>
   <button class="round toggle" type="button" aria-label="Pauzeren">${play}</button>
   <div class="now">
@@ -34,10 +39,10 @@ const player = (v = "") => `
   </div>
   <audio preload="none"></audio>
 </section>
-<script src="app.js${v}" defer></script>`;
+<script src="${base}app.js${v}" defer></script>`;
 
 // base is het pad terug naar de homepage: "" of "../"
-function layout({ config: c, og, logo, year, base, path, title, description, jsonLd, scripts = "", v = "" }, main) {
+function layout({ config: c, og, logo, year, base, tab: current = "", type = "website", path, title, description, jsonLd, scripts = "", v = "" }, main) {
   const url = new URL(path, c.siteUrl);
   const tab = (href, name, active) => `<a class="tab${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${name}</a>`;
   return `<!doctype html>
@@ -48,7 +53,7 @@ function layout({ config: c, og, logo, year, base, path, title, description, jso
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(url)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="${esc(c.title)}">
 <meta property="og:title" content="${esc(title)}">
@@ -67,8 +72,8 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(
   <div class="wrap">
     <nav class="tabs" aria-label="Hoofdmenu">
       <a class="tab active logo" href="${esc(c.companyUrl)}">${logo ? `<img src="${base}${esc(logo)}" alt="T-Systems">` : "T-Systems"}</a>
-      ${tab(base || "./", "Afleveringen", !base)}
-      ${tab(`${base}over/`, "Over", !!base)}
+      ${tab(base || "./", "Afleveringen", current === "home")}
+      ${tab(`${base}over/`, "Over", current === "over")}
     </nav>
     <nav class="platforms" aria-label="Luister via">${c.platforms.map((p) => ext(p)).join("")}</nav>
   </div>
@@ -108,7 +113,7 @@ export function renderPage(o) {
     publisher: { "@type": "Organization", name: "T-Systems Nederland", url: c.companyUrl },
     sameAs: c.platforms.map((p) => p.url),
   };
-  return layout({ ...o, base: "", path: "", title: c.metaTitle, description, jsonLd, scripts: player(o.v) }, `${hero(c.title, c.lead, c.intro, cover, "")}
+  return layout({ ...o, base: "", tab: "home", path: "", title: c.metaTitle, description, jsonLd, scripts: player(o.v) }, `${hero(c.title, c.lead, c.intro, cover, "")}
   <section class="wrap list" id="afleveringen">
     <div class="listhead">
       <h2>Alle afleveringen</h2>
@@ -125,9 +130,9 @@ export function renderAbout(o) {
   const link = (match, label) => {
     const e = o.episodes.find((x) => x.title.includes(match));
     if (!e) console.warn(`Pagina Over: geen aflevering gevonden voor "${match}"`);
-    return e ? `<a href="../#${esc(e.slug)}">${esc(label)}</a>` : esc(label);
+    return e ? `<a href="../${page(e)}">${esc(label)}</a>` : esc(label);
   };
-  return layout({ ...o, base: "../", path: "over/", title: a.metaTitle, description: a.metaDescription }, `${hero(a.heading, a.lead, a.intro, o.cover, "../")}
+  return layout({ ...o, base: "../", tab: "over", path: "over/", title: a.metaTitle, description: a.metaDescription }, `${hero(a.heading, a.lead, a.intro, o.cover, "../")}
   <div class="wrap about">
     <section class="cols">${a.blocks.map((b) => `
       <div><h2>${esc(b.title)}</h2><p>${esc(b.text).replaceAll("T-Systems", '<span class="nb">T-Systems</span>')}</p></div>`).join("")}
@@ -152,4 +157,54 @@ export function renderAbout(o) {
       <p><a class="btn" href="${esc(a.overviewUrl)}">Bekijk alle podcasts van T-Systems</a></p>
     </section>
   </div>`);
+}
+
+// Omschrijving voor zoekmachines: hele zinnen waar het kan, anders afgekapt op een woord
+export function excerpt(paragraphs, max = 158) {
+  const text = paragraphs.join(" ");
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return sentence > 80 ? cut.slice(0, sentence + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+}
+
+export function renderEpisode(o, index) {
+  const { config: c, episodes, links = {} } = o;
+  const e = episodes[index], newer = episodes[index - 1], older = episodes[index + 1];
+  const base = "../../";
+  const found = PLATFORMS.filter(([id]) => links[e.slug]?.[id]).map(([id, name]) => ({ name, url: links[e.slug][id] }));
+  const og = e.og || o.og;
+  const description = excerpt(e.text) || c.lead;
+  const jsonLd = {
+    "@context": "https://schema.org", "@type": "PodcastEpisode",
+    name: e.title, description: e.text.join(" "), url: String(new URL(page(e), c.siteUrl)),
+    datePublished: e.date.toISOString(),
+    ...(e.seconds && { timeRequired: `PT${Math.round(e.seconds / 60)}M` }),
+    ...(og && { image: String(new URL(og, c.siteUrl)) }),
+    associatedMedia: { "@type": "MediaObject", contentUrl: e.audio },
+    partOfSeries: { "@type": "PodcastSeries", name: c.title, url: c.siteUrl },
+    ...(found.length && { sameAs: found.map((l) => l.url) }),
+  };
+  const near = (x, label) => x ? `
+      <a href="${base}${page(x)}"><span>${label}</span>${esc(x.title)}</a>` : "";
+  return layout({ ...o, og, base, type: "article", path: page(e), title: `${e.title} | ${c.title}`, description, jsonLd, scripts: player(o.v, base) }, `
+  <div class="bar"></div>
+  <article class="wrap single">
+    <div class="art">${art(e.artLarge ? base + e.artLarge : null, 800)}</div>
+    <div class="body">
+      ${meta(e)}
+      <h1>${esc(e.title)}</h1>
+      ${e.text.map((p) => `<p>${esc(p)}</p>`).join("\n      ")}
+      ${playButton(e, base)}${found.length ? `
+      <section class="also" aria-label="Deze aflevering op andere platforms">
+        <h2>Luister ook via</h2>
+        <p>${found.map((l) => `<a class="pill" href="${esc(l.url)}">${esc(l.name)}</a>`).join("")}</p>
+      </section>` : ""}
+    </div>
+  </article>
+  <nav class="wrap near" aria-label="Meer afleveringen">
+    <div>${near(newer, "Nieuwere aflevering")}${near(older, "Oudere aflevering")}
+    </div>
+    <p><a class="btn" href="${base}#afleveringen">Alle afleveringen</a></p>
+  </nav>`);
 }

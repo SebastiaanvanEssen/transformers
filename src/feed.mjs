@@ -24,7 +24,8 @@ export const slugify = (s) =>
   s.normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function parseFeed(xml) {
+// known: eerder gebruikte slugs per guid, zodat een gewijzigde titel de URL niet verandert
+export function parseFeed(xml, known = {}) {
   const channel = new XMLParser({
     ignoreAttributes: false,
     parseTagValue: false,
@@ -35,6 +36,7 @@ export function parseFeed(xml) {
   const used = new Set();
   const episodes = list(channel.item)
     .map((i) => ({
+      guid: raw(i.guid),
       title: clean(raw(i.title).replace(/<[^>]*>/g, "")),
       date: new Date(raw(i.pubDate)),
       seconds: seconds(i["itunes:duration"]),
@@ -46,7 +48,9 @@ export function parseFeed(xml) {
     .sort((a, b) => b.date - a.date);
 
   // Oudste eerst nummeren, zodat bestaande links nooit verschuiven.
+  for (const e of episodes) if (known[e.guid]) used.add((e.slug = known[e.guid]));
   for (const e of [...episodes].reverse()) {
+    if (e.slug) continue;
     const base = slugify(e.title) || "aflevering";
     let slug = base;
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;

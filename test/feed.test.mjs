@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import config from "../site.config.mjs";
 import { parseFeed } from "../src/feed.mjs";
-import { renderAbout, renderPage } from "../src/page.mjs";
+import { findLinks } from "../src/platforms.mjs";
+import { excerpt, renderAbout, renderEpisode, renderPage } from "../src/page.mjs";
 
 const xml = await readFile(new URL("fixture.xml", import.meta.url), "utf8");
 const { episodes } = parseFeed(xml);
@@ -31,7 +32,34 @@ test("een lege of kapotte feed stopt de build", () => {
 });
 test("pagina Over linkt naar bestaande afleveringen en naar het overzicht", () => {
   const html = renderAbout({ config, episodes, year: 2026 });
-  assert.match(html, /href="\.\.\/#zo-oogst-agri-cooperatie-cosun-met-de-samensmelting-van-ot-it"/);
+  assert.match(html, /href="\.\.\/afleveringen\/zo-oogst-agri-cooperatie-cosun-met-de-samensmelting-van-ot-it\/"/);
   assert.match(html, /insights\/newsroom\/podcasts/);
   assert.doesNotMatch(html, /undefined|\[object/);
+});
+test("een gewijzigde titel houdt dezelfde URL", () => {
+  const x = xml.replace("<item><title>", "<item><guid>g1</guid><title>");
+  assert.equal(parseFeed(x, { g1: "oude-url" }).episodes[0].slug, "oude-url");
+});
+test("koppelt links op guid en titel en weigert een verkeerde link", async () => {
+  const [a, b] = episodes;
+  const id = (c) => c.repeat(22);
+  const reply = (url) => {
+    if (url.includes("itunes")) return { results: [{ wrapperType: "podcastEpisode", trackName: a.title, trackViewUrl: "https://podcasts.apple.com/x?i=1&uo=4" }] };
+    if (url.includes("deezer")) return { data: [{ id: 7, title: b.title }] };
+    if (url.includes("spotify.com/oembed")) return { title: url.includes(id("A")) ? a.title : b.title };
+    throw new Error("niet bereikbaar");
+  };
+  const links = await findLinks({ episodes, seeds: { [a.slug]: { spotify: id("B"), youtube: "abcdefghijk" } }, showIds: {}, cache: {}, log() {},
+    get: async (url) => Buffer.from(url.includes("/show/") ? `x/episode/${id("A")}"` : JSON.stringify(reply(url))) });
+  assert.equal(links[a.slug].apple, "https://podcasts.apple.com/x?i=1");
+  assert.equal(links[a.slug].spotify, `https://open.spotify.com/episode/${id("A")}`);
+  assert.equal(links[b.slug].spotify, `https://open.spotify.com/episode/${id("B")}`);
+  assert.equal(links[a.slug].youtube, "https://www.youtube.com/watch?v=abcdefghijk");
+  assert.equal(links[b.slug].deezer, "https://www.deezer.com/nl/episode/7");
+});
+test("afleveringspagina toont alleen platforms met een link", () => {
+  const html = renderEpisode({ config, episodes, year: 2026, links: { [episodes[0].slug]: { spotify: "https://open.spotify.com/episode/x" } } }, 0);
+  assert.equal(html.match(/class="pill"/g).length, 1);
+  assert.doesNotMatch(html, /undefined|null|NaN/);
+  assert.ok(excerpt(episodes[0].text).length <= 159);
 });
