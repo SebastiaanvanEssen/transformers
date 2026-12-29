@@ -1,4 +1,8 @@
 (() => {
+  const T = {
+    nl: { listen: "Beluister", pause: "Pauzeer", pausing: "Pauzeren", playing: "Afspelen", of: "van", speed: (n) => `Afspeelsnelheid ${n} keer`, error: "Deze aflevering kan nu niet worden afgespeeld. Probeer het later opnieuw." },
+    en: { listen: "Listen", pause: "Pause", pausing: "Pause", playing: "Play", of: "of", speed: (n) => `Playback speed ${n} times`, error: "This episode cannot be played right now. Please try again later." },
+  }[document.documentElement.lang];
   const $ = (s, el = document) => el.querySelector(s);
   const items = [...document.querySelectorAll(".ep")];
 
@@ -31,17 +35,17 @@
     for (const el of document.querySelectorAll(".play")) {
       const active = on && el === current;
       el.classList.toggle("on", active);
-      $(".label", el).textContent = active ? "Pauzeer" : "Beluister";
-      el.setAttribute("aria-label", `${active ? "Pauzeer" : "Beluister"}: ${name(el)}`);
+      $(".label", el).textContent = active ? T.pause : T.listen;
+      el.setAttribute("aria-label", `${active ? T.pause : T.listen}: ${name(el)}`);
     }
     $(".toggle").classList.toggle("on", on);
-    $(".toggle").setAttribute("aria-label", on ? "Pauzeren" : "Afspelen");
+    $(".toggle").setAttribute("aria-label", on ? T.pausing : T.playing);
   }
   function time() {
     if (dragging) return;
     seek.max = Math.max(1, Math.floor(total()));
     seek.value = audio.currentTime;
-    seek.setAttribute("aria-valuetext", `${clock(audio.currentTime)} van ${clock(total())}`);
+    seek.setAttribute("aria-valuetext", `${clock(audio.currentTime)} ${T.of} ${clock(total())}`);
     $(".cur").textContent = clock(audio.currentTime);
     $(".dur").textContent = clock(total());
   }
@@ -77,13 +81,13 @@
   speed.addEventListener("click", () => {
     const steps = [1, 1.25, 1.5, 2];
     audio.playbackRate = steps[(steps.indexOf(audio.playbackRate) + 1) % steps.length];
-    const label = String(audio.playbackRate).replace(".", ",");
+    const label = audio.playbackRate.toLocaleString(document.documentElement.lang);
     speed.textContent = `${label}×`;
-    speed.setAttribute("aria-label", `Afspeelsnelheid ${label} keer`);
+    speed.setAttribute("aria-label", T.speed(label));
   });
   seek.addEventListener("input", () => { dragging = true; $(".cur").textContent = clock(seek.value); });
   seek.addEventListener("change", () => { dragging = false; audio.currentTime = Number(seek.value); });
   for (const ev of ["play", "pause", "ended"]) audio.addEventListener(ev, sync);
   for (const ev of ["timeupdate", "loadedmetadata", "seeked"]) audio.addEventListener(ev, time);
-  audio.addEventListener("error", () => { failed = true; title.textContent = "Deze aflevering kan nu niet worden afgespeeld. Probeer het later opnieuw."; sync(); });
+  audio.addEventListener("error", () => { failed = true; title.textContent = T.error; sync(); });
 })();

@@ -58,7 +58,7 @@ ol { list-style: none; }
 .meta { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--muted); font-size: .9375rem; }
 h3 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.3; font-weight: 700; margin: .25rem 0 .625rem; }
 h3 a { color: inherit; text-decoration: none; } h3 a:hover { color: var(--magenta); }
-.body > p + p { margin-top: .625rem; }
+.body p + p { margin-top: .625rem; }
 
 .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: 1.125rem; padding: .5rem 1.375rem .5rem 1.125rem; border-radius: 999px; background: var(--magenta); color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none; }
 .btn:hover, .round:hover { background: var(--magenta-dark); }
@@ -85,11 +85,12 @@ details p { max-width: 44rem; padding-bottom: 1.25rem; }
 
 .bar { height: 14px; background: var(--magenta); }
 .single { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: start; padding-block: clamp(2rem, 5vw, 4rem); }
+.single .body > .meta + .btn { margin-top: 1.125rem; } .single div + .meta { margin-top: 1rem; }
 .single h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.15; margin: .5rem 0 1.25rem; }
 .single .art img, .single .noart { border-radius: 16px; }
 .also { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .also h2 { font-size: 1.125rem; margin-bottom: .75rem; }
-.also p { display: flex; flex-wrap: wrap; gap: .625rem; }
+.body .also p { display: flex; flex-wrap: wrap; gap: .625rem; }
 .pill { display: inline-flex; align-items: center; min-height: 44px; padding: .375rem 1.25rem; border: 1px solid #767676; border-radius: 999px; color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .pill:hover { border-color: var(--magenta); color: var(--magenta-dark); }
 .near { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
@@ -113,13 +114,13 @@ footer a { color: var(--ink); } footer a:hover { color: var(--magenta-dark); }
 .extra button { min-width: 44px; min-height: 44px; padding: 0 .75rem; font: inherit; font-size: .9375rem; font-weight: 600; white-space: nowrap; color: var(--ink); background: none; border: 1px solid #767676; border-radius: 999px; cursor: pointer; }
 .extra button:hover { border-color: var(--magenta); color: var(--magenta); }
 
-@media (min-width: 801px) and (max-width: 960px) { .platforms { gap: .875rem; } .platforms a { font-size: .875rem; white-space: nowrap; } .tab { padding: 0 .875rem; } .logo img { height: 28px; } .tabs { flex: none; } }
-@media (max-width: 800px) {
+@media (min-width: 841px) and (max-width: 980px) { .platforms { gap: .875rem; } .platforms a { font-size: .875rem; white-space: nowrap; } .tab { padding: 0 .875rem; } .logo img { height: 28px; } .tabs { flex: none; } }
+@media (max-width: 840px) {
   .top { padding-top: 0; }
   .top .wrap { flex-direction: column-reverse; align-items: stretch; gap: .25rem; }
   .platforms { justify-content: flex-end; gap: clamp(.625rem, 3.6vw, 1.5rem); } .platforms a { font-size: .875rem; }
-  .tab { min-height: 44px; padding: 0 .6875rem; font-size: .9375rem; }
-  .tab.logo { min-height: 52px; font-size: 1.125rem; margin-right: 16px; } .logo img { height: 23px; }
+  .tab { min-height: 44px; padding: 0 .5625rem; font-size: .875rem; } .tabs { gap: 4px; }
+  .tab.logo { min-height: 52px; font-size: 1.125rem; margin-right: 14px; } .logo img { height: 20px; }
 }
 @media (max-width: 720px) {
   dl div { grid-template-columns: 1fr; }
@@ -135,5 +136,5 @@ footer a { color: var(--ink); } footer a:hover { color: var(--magenta-dark); }
   .player { flex-wrap: wrap; gap: .5rem 1rem; } .extra { width: 100%; justify-content: center; }
   body.playing { padding-bottom: 10rem; }
 }
-@media (max-width: 365px) { .platforms a { font-size: .8125rem; } .tab { padding: 0 .4375rem; font-size: .8125rem; } .tab.logo { margin-right: 12px; } .tabs { gap: 4px; } .logo img { height: 18px; } }
+@media (max-width: 374px) { .platforms a { font-size: .8125rem; } .tab { padding: 0 .375rem; font-size: .75rem; } .tab.logo { margin-right: 10px; padding: 0 .5rem; } .tabs { gap: 3px; } .logo img { height: 16px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

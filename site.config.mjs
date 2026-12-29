@@ -23,5 +23,20 @@ export default {
     { name: "Privacyverklaring", url: "https://www.t-systems.com/nl/nl/data-privacy" },
     { name: "Disclaimer", url: "https://www.t-systems.com/nl/nl/disclaimer" },
   ],
+  en: {
+    metaTitle: "Transformers | Podcast by T-Systems",
+    lead: "IT leaders at large Dutch organisations explain how they are transforming their organisation across the board.",
+    intro: "On strategy, leadership and technology, and on how to bring your colleagues along. Most episodes are in Dutch.",
+    companyUrl: "https://www.t-systems.com",
+    // T-Systems Nederland heeft geen Engelse versies van deze pagina's.
+    footerLinks: [
+      { name: "Contact", url: "https://www.t-systems.com/nl/nl/contact" },
+      { name: "About this website", url: "https://www.t-systems.com/nl/nl/imprint" },
+      { name: "Privacy statement", url: "https://www.t-systems.com/nl/nl/data-privacy" },
+      { name: "Disclaimer", url: "https://www.t-systems.com/nl/nl/disclaimer" },
+    ],
+    footerNote: "Pages on t-systems.com are in Dutch",
+    copyright: "T-Systems International GmbH. All rights reserved.",
+  },
   copyright: "T-Systems International GmbH. Alle rechten voorbehouden.",
 };

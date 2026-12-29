@@ -63,3 +63,16 @@ test("afleveringspagina toont alleen platforms met een link", () => {
   assert.doesNotMatch(html, /undefined|null|NaN/);
   assert.ok(excerpt(episodes[0].text).length <= 159);
 });
+test("Engelse pagina's zijn vertaald en verwijzen naar de Nederlandse tegenhanger", async () => {
+  const translations = JSON.parse(await readFile(new URL("../translations/en.json", import.meta.url), "utf8"));
+  const o = { config, episodes, translations, lang: "en", year: 2026 };
+  const slug = episodes[0].slug;
+  const page = renderEpisode(o, 0);
+  assert.match(page, /<html lang="en">/);
+  assert.match(page, /how Daniël Meel and his team innovate/);
+  assert.ok(page.includes(`href="../../../afleveringen/${slug}/" hreflang="nl"`));
+  for (const html of [renderPage(o), renderAbout(o), page]) {
+    assert.doesNotMatch(html, /undefined|\[object|Beluister|Alle afleveringen|Pauzeren/);
+  }
+  assert.match(renderEpisode({ ...o, translations: {} }, 0), /<div lang="nl">/);
+});

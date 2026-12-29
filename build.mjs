@@ -9,7 +9,7 @@ import sharp from "sharp";
 import config from "./site.config.mjs";
 import { parseFeed } from "./src/feed.mjs";
 import { findLinks } from "./src/platforms.mjs";
-import { renderAbout, renderEpisode, renderPage } from "./src/page.mjs";
+import { PATHS, renderAbout, renderEpisode, renderPage } from "./src/page.mjs";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 
@@ -78,20 +78,22 @@ for (const f of ["style.css", "app.js", "favicon.svg"]) await copyFile(`src/${f}
 await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "dist/inter.woff2");
 // Versiecode in de links, zodat browsers na een wijziging nooit oude opmaak tonen
 const v = "?v=" + createHash("sha256").update(await readFile("src/style.css")).update(await readFile("src/app.js")).digest("hex").slice(0, 8);
-const page = { v, config, links, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
-await mkdir("dist/over", { recursive: true });
-await writeFile("dist/index.html", renderPage(page));
-await writeFile("dist/over/index.html", renderAbout(page));
-for (const [i, e] of episodes.entries()) {
-  await mkdir(`dist/afleveringen/${e.slug}`, { recursive: true });
-  await writeFile(`dist/afleveringen/${e.slug}/index.html`, renderEpisode(page, i));
+const translations = JSON.parse(await readFile("translations/en.json", "utf8"));
+const page = { v, config, links, translations, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
+const write = async (path, html) => { await mkdir(`dist/${path}`, { recursive: true }); await writeFile(`dist/${path}index.html`, html); };
+for (const lang of ["nl", "en"]) {
+  const x = { ...page, lang }, paths = PATHS[lang];
+  await write(paths.home, renderPage(x));
+  await write(paths.about, renderAbout(x));
+  for (const [i, e] of episodes.entries()) await write(paths.episode(e.slug), renderEpisode(x, i));
 }
 
 const date = (e) => e.date.toISOString().slice(0, 10);
-const urls = [["", date(episodes[0])], ["over/"], ...episodes.map((e) => [`afleveringen/${e.slug}/`, date(e)])];
+const entries = [[(p) => p.home, date(episodes[0])], [(p) => p.about], ...episodes.map((e) => [(p) => p.episode(e.slug), date(e)])];
+const abs = (path) => new URL(path, config.siteUrl);
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([path, mod]) => `<url><loc>${new URL(path, config.siteUrl)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.flatMap(([path, mod]) => ["nl", "en"].map((lang) => `<url><loc>${abs(path(PATHS[lang]))}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}${["nl", "en"].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(path(PATHS[l]))}"/>`).join("")}</url>`)).join("\n")}
 </urlset>
 `);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${new URL("sitemap.xml", config.siteUrl)}\n`);
@@ -100,3 +102,5 @@ for (const id of ["spotify", "apple", "youtube", "deezer"]) {
   const missing = episodes.filter((e) => !links[e.slug][id]).map((e) => e.slug);
   console.log(`Links ${id}: ${episodes.length - missing.length} van ${episodes.length}${missing.length ? `, ontbreekt: ${missing.join(", ")}` : ""}`);
 }
+const todo = episodes.filter((e) => !translations[e.slug]).map((e) => e.slug);
+console.log(todo.length ? `::warning::Engelse vertaling ontbreekt: ${todo.join(", ")}` : "Engelse vertaling: compleet");
