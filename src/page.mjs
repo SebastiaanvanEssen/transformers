@@ -20,7 +20,7 @@ const episode = (e, i) => `
         </div>
       </li>`;
 
-const PLAYER = `
+const player = (v = "") => `
 <section class="player" aria-label="Speler" hidden>
   <button class="round toggle" type="button" aria-label="Pauzeren">${play}</button>
   <div class="now">
@@ -34,10 +34,10 @@ const PLAYER = `
   </div>
   <audio preload="none"></audio>
 </section>
-<script src="app.js" defer></script>`;
+<script src="app.js${v}" defer></script>`;
 
 // base is het pad terug naar de homepage: "" of "../"
-function layout({ config: c, og, logo, year, base, path, title, description, jsonLd, scripts = "" }, main) {
+function layout({ config: c, og, logo, year, base, path, title, description, jsonLd, scripts = "", v = "" }, main) {
   const url = new URL(path, c.siteUrl);
   const tab = (href, name, active) => `<a class="tab${active ? " active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${name}</a>`;
   return `<!doctype html>
@@ -58,7 +58,7 @@ ${og ? `<meta property="og:image" content="${esc(new URL(og, c.siteUrl))}">` : "
 <meta name="theme-color" content="#E20074">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${esc(c.title)}" href="${esc(c.feedUrl)}">
-<link rel="stylesheet" href="${base}style.css">
+<link rel="stylesheet" href="${base}style.css${v}">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body>
@@ -108,7 +108,7 @@ export function renderPage(o) {
     publisher: { "@type": "Organization", name: "T-Systems Nederland", url: c.companyUrl },
     sameAs: c.platforms.map((p) => p.url),
   };
-  return layout({ ...o, base: "", path: "", title: c.metaTitle, description, jsonLd, scripts: PLAYER }, `${hero(c.title, c.lead, c.intro, cover, "")}
+  return layout({ ...o, base: "", path: "", title: c.metaTitle, description, jsonLd, scripts: player(o.v) }, `${hero(c.title, c.lead, c.intro, cover, "")}
   <section class="wrap list" id="afleveringen">
     <div class="listhead">
       <h2>Alle afleveringen</h2>

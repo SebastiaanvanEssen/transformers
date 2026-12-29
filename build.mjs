@@ -67,7 +67,9 @@ try {
 
 for (const f of ["style.css", "app.js", "favicon.svg"]) await copyFile(`src/${f}`, `dist/${f}`);
 await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "dist/inter.woff2");
-const page = { config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
+// Versiecode in de links, zodat browsers na een wijziging nooit oude opmaak tonen
+const v = "?v=" + createHash("sha256").update(await readFile("src/style.css")).update(await readFile("src/app.js")).digest("hex").slice(0, 8);
+const page = { v, config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
 await mkdir("dist/over", { recursive: true });
 await writeFile("dist/index.html", renderPage(page));
 await writeFile("dist/over/index.html", renderAbout(page));
