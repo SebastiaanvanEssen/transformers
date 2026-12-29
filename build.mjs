@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import config from "./site.config.mjs";
 import { parseFeed } from "./src/feed.mjs";
-import { renderPage } from "./src/page.mjs";
+import { renderAbout, renderPage } from "./src/page.mjs";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 
@@ -67,5 +67,16 @@ try {
 
 for (const f of ["style.css", "app.js", "favicon.svg"]) await copyFile(`src/${f}`, `dist/${f}`);
 await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "dist/inter.woff2");
-await writeFile("dist/index.html", renderPage({ config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() }));
+const page = { config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
+await mkdir("dist/over", { recursive: true });
+await writeFile("dist/index.html", renderPage(page));
+await writeFile("dist/over/index.html", renderAbout(page));
+
+const urls = [["", episodes[0].date.toISOString().slice(0, 10)], ["over/"]];
+await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([path, mod]) => `<url><loc>${new URL(path, config.siteUrl)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`).join("\n")}
+</urlset>
+`);
+await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${new URL("sitemap.xml", config.siteUrl)}\n`);
 console.log(`Klaar: ${episodes.length} afleveringen, ${episodes.filter((e) => e.art && e.art !== fallback).length} met eigen afbeelding, logo: ${logo ? "ja" : "nee"}`);

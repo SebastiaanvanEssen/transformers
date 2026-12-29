@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import config from "../site.config.mjs";
 import { parseFeed } from "../src/feed.mjs";
-import { renderPage } from "../src/page.mjs";
+import { renderAbout, renderPage } from "../src/page.mjs";
 
 const xml = await readFile(new URL("fixture.xml", import.meta.url), "utf8");
 const { episodes } = parseFeed(xml);
@@ -28,4 +28,10 @@ test("pagina bevat geen beheerlinks of e-mailadressen uit de feed", () => {
 test("een lege of kapotte feed stopt de build", () => {
   assert.throws(() => parseFeed("<html></html>"));
   assert.throws(() => parseFeed("<rss><channel></channel></rss>"));
+});
+test("pagina Over linkt naar bestaande afleveringen en naar het overzicht", () => {
+  const html = renderAbout({ config, episodes, year: 2026 });
+  assert.match(html, /href="\.\.\/#zo-oogst-agri-cooperatie-cosun-met-de-samensmelting-van-ot-it"/);
+  assert.match(html, /insights\/newsroom\/podcasts/);
+  assert.doesNotMatch(html, /undefined|\[object/);
 });
