@@ -1,0 +1,20 @@
+{
+  "name": "transformers-podcast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website van de podcast Transformers van T-Systems",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "entities": "^9.0.0",
+    "fast-xml-parser": "^5.12.2",
+    "sharp": "^0.35.6"
+  }
+}

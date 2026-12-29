@@ -1,0 +1,72 @@
+name: Site bouwen en publiceren
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *" # elk uur: nieuwe afleveringen uit de feed ophalen
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+      actions: write
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: images-${{ github.run_id }}
+          restore-keys: images-
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 3
+      - name: Staat GitHub Pages aan?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null) || type=""
+          if [ "$type" = "workflow" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Site is gebouwd maar niet gepubliceerd. Zet Settings > Pages > Source op GitHub Actions."; fi
+      # GitHub pauzeert geplande taken na 60 dagen zonder wijzigingen; dit houdt ze actief.
+      - name: Uurlijkse taak actief houden
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/enable"
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

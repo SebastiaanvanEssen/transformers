@@ -1,0 +1,71 @@
+// Bouwt de complete site in dist/ op basis van de RSS-feed.
+// Gebruik: npm run build            (haalt de feed op)
+//          FEED_FILE=x.xml npm run build   (gebruikt een lokaal bestand)
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import config from "./site.config.mjs";
+import { parseFeed } from "./src/feed.mjs";
+import { renderPage } from "./src/page.mjs";
+
+process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+
+async function get(url, tries = 3) {
+  for (let n = 1; ; n++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { "User-Agent": "podcasttransformers.nl" } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return Buffer.from(await r.arrayBuffer());
+    } catch (e) {
+      if (n >= tries) throw new Error(`${url}: ${e.message}`);
+      await new Promise((ok) => setTimeout(ok, n * 1500));
+    }
+  }
+}
+
+await rm("dist", { recursive: true, force: true });
+await mkdir("dist/img", { recursive: true });
+await mkdir(".cache", { recursive: true });
+
+const xml = process.env.FEED_FILE ? await readFile(process.env.FEED_FILE, "utf8") : (await get(config.feedUrl)).toString("utf8");
+const { cover, episodes } = parseFeed(xml);
+
+// Afbeeldingen verkleinen en zelf hosten; originelen blijven in .cache
+async function image(url, size, type = "webp") {
+  if (!url) return null;
+  const id = createHash("sha256").update(url).digest("hex").slice(0, 16);
+  const name = `img/${id}-${size}.${type}`;
+  try {
+    if (!existsSync(`.cache/${id}`)) await writeFile(`.cache/${id}`, await get(url));
+    const img = sharp(`.cache/${id}`).resize(size, size, { fit: "cover" });
+    await (type === "webp" ? img.webp({ quality: 80 }) : img.jpeg({ quality: 82 })).toFile(`dist/${name}`);
+    return name;
+  } catch (e) {
+    await rm(`.cache/${id}`, { force: true });
+    console.warn(`Afbeelding overgeslagen: ${e.message}`);
+    return null;
+  }
+}
+
+const coverArt = await image(cover, 640);
+const og = await image(cover, 1200, "jpg");
+const fallback = await image(cover, 400);
+for (let i = 0; i < episodes.length; i += 6)
+  await Promise.all(episodes.slice(i, i + 6).map(async (e) => { e.art = (await image(e.image, 400)) || fallback; }));
+
+let logo = "logo.svg";
+try {
+  const svg = existsSync("src/logo.svg") ? await readFile("src/logo.svg") : await get(config.logoUrl);
+  if (!/<svg[\s>]/.test(svg.toString("utf8"))) throw new Error("logo is geen svg");
+  await writeFile("dist/logo.svg", svg);
+} catch (e) {
+  console.warn(`Logo als tekst getoond: ${e.message}`);
+  logo = null;
+}
+
+for (const f of ["style.css", "app.js", "favicon.svg"]) await copyFile(`src/${f}`, `dist/${f}`);
+await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "dist/inter.woff2");
+await writeFile("dist/index.html", renderPage({ config, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() }));
+console.log(`Klaar: ${episodes.length} afleveringen, ${episodes.filter((e) => e.art && e.art !== fallback).length} met eigen afbeelding, logo: ${logo ? "ja" : "nee"}`);

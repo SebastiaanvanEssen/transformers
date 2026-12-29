@@ -1,0 +1,30 @@
+# Transformers
+
+Website van de podcast Transformers van T-Systems. Alle afleveringen komen uit de RSS-feed; elk uur wordt de site opnieuw gebouwd, dus nieuwe afleveringen verschijnen vanzelf.
+
+## Publiceren
+
+1. Ga naar **Settings > Pages** en kies bij **Source** voor **GitHub Actions**.
+2. Ga naar **Actions > Site bouwen en publiceren** en klik op **Run workflow**.
+3. Eigen domein: vul het in bij **Settings > Pages > Custom domain** en stel bij de domeinprovider de DNS-records in die GitHub noemt.
+
+## Aanpassen
+
+| Wat | Waar |
+| --- | --- |
+| Titels en teksten van afleveringen | In de podcasthost; de site neemt ze over |
+| Introtekst, platformlinks, footer | `site.config.mjs` |
+| Vormgeving | `src/style.css` |
+| Logo | Wordt opgehaald van t-systems.com; een eigen `src/logo.svg` gaat voor |
+
+TeleNeo is een gelicentieerd lettertype en hoort niet in deze openbare repository. De site gebruikt het als het op het apparaat van de bezoeker staat, en anders Inter.
+
+## Lokaal
+
+```
+npm install
+npm test
+npm run build
+```
+
+De site staat daarna in `dist/`.
