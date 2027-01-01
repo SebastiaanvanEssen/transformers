@@ -12,6 +12,8 @@ export default {
     { name: "YouTube", url: "https://www.youtube.com/playlist?list=PLS-KnJtClMf4" },
     { name: "Deezer", url: "https://www.deezer.com/nl/show/6134565" },
   ],
+  // De andere podcastsite. Zolang die niet bereikbaar is, verwijst deze site naar Spotify.
+  sister: { name: "Safeguards", siteUrl: "https://podcastsafeguards.nl/", spotify: "https://open.spotify.com/show/6ck0an9po1owOl0yTyyBaV" },
   // Nummers van de show per platform, om links per aflevering op te zoeken.
   showIds: { spotify: "72tJ0PmeVS62qJQHwiZKn8", apple: "1742980846", youtube: "PLS-KnJtClMf4", deezer: "6134565" },
   companyUrl: "https://www.t-systems.com/nl/nl",

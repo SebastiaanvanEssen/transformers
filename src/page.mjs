@@ -25,6 +25,14 @@ export const localize = (episodes, lang, translations = {}) => lang === "nl" ? e
   const t = translations[e.slug];
   return t ? { ...e, title: t.title, text: t.text, audioLang: t.audio, original: e.title } : { ...e, untranslated: true, original: e.title };
 });
+// Link naar de andere podcast: de eigen website als die bereikbaar is, anders Spotify
+const sisterLink = ({ c, t, lang, sister }) => sister
+  ? { url: c.sister.siteUrl + PATHS[lang].home, label: t.visitSite(c.sister.name) }
+  : { url: c.sister.spotify, label: t.listenSpotify(c.sister.name) };
+// Verwante afleveringen op de andere site, voor zover die pagina's daar bestaan
+export const relatedEpisodes = ({ config, sister, related = {}, lang = "nl" }, slug) => (related[slug] ?? [])
+  .map((r) => ({ title: r[lang], url: config.sister.siteUrl + PATHS[lang].episode(r.slug) }))
+  .filter((r) => sister?.includes(r.url));
 const nlAttr = (e) => e.untranslated ? ' lang="nl"' : "";
 const context = (o, kind, slug) => {
   const lang = o.lang ?? "nl", path = pathOf(lang, kind, slug), t = STRINGS[lang];
@@ -150,6 +158,13 @@ export function renderPage(o) {
     <p class="none" role="status" hidden>${t.none}</p>
     <ol>${episodes.map(episode(x)).join("")}
     </ol>
+  </section>
+  <section class="wrap sister">
+    <div>
+      <h2>${t.sister.replace("T-Systems", `<span class="nb">T-Systems</span>`)}: ${esc(c.sister.name)}</h2>
+      <p>${esc(aboutPages[x.lang].others.find((p) => p.name === c.sister.name).text)}</p>
+      <p><a class="btn" href="${esc(sisterLink(x).url)}">${esc(sisterLink(x).label)}</a></p>
+    </div>
   </section>`);
 }
 
@@ -162,6 +177,8 @@ export function renderAbout(o) {
     if (!e) console.warn(`Pagina Over: geen aflevering gevonden voor "${match}"`);
     return e ? `<a href="${x.episodeUrl(e)}">${esc(label)}</a>` : esc(label);
   };
+  const own = sisterLink(x);
+  const sister = (label) => `<a href="${esc(own.url)}">${esc(label)}</a>`;
   return layout(x, { title: a.metaTitle, description: a.metaDescription }, `${hero(a.heading, a.lead, a.intro, o.cover, base)}
   <div class="wrap about">
     <section class="cols">${a.blocks.map((b) => `
@@ -177,12 +194,12 @@ export function renderAbout(o) {
     <section id="veelgestelde-vragen">
       <h2>${t.faq}</h2>${a.faq.map(([group, items]) => `
       <h3>${esc(group)}</h3>${items.map(([q, answer]) => `
-      <details><summary>${esc(q)}</summary><p>${nb(answer(link))}</p></details>`).join("")}`).join("")}
+      <details><summary>${esc(q)}</summary><p>${nb(answer(link, sister))}</p></details>`).join("")}`).join("")}
     </section>
     <section>
       <h2>${esc(a.othersTitle)}</h2>
       <div class="cols">${a.others.map((p) => `
-        <div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p><a href="${esc(p.url)}">${t.listenSpotify(esc(p.name))}</a></p></div>`).join("")}
+        <div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p>${p.name === x.c.sister.name ? sister(own.label) : `<a href="${esc(p.url)}">${t.listenSpotify(esc(p.name))}</a>`}</p></div>`).join("")}
       </div>
       <p><a class="btn" href="${esc(a.overviewUrl)}">${t.allPodcasts}</a></p>
     </section>
@@ -217,6 +234,7 @@ export function renderEpisode(o, index) {
     partOfSeries: { "@type": "PodcastSeries", name: c.title, url: c.siteUrl },
     ...(found.length && { sameAs: found.map((l) => l.url) }),
   };
+  const kin = relatedEpisodes(x, e.slug);
   const near = (y, label) => y ? `
       <a href="${x.episodeUrl(y)}"><span>${label}</span>${esc(y.title)}</a>` : "";
   return layout(x, { og, type: "article", title: `${e.title} | ${c.title}`, description, jsonLd, scripts: player(x) }, `
@@ -234,6 +252,10 @@ export function renderEpisode(o, index) {
       <section class="also" aria-label="${t.alsoLabel}">
         <h2>${t.also}</h2>
         <p>${found.map((l) => `<a class="pill" href="${esc(l.url)}">${esc(l.name)}</a>`).join("")}</p>
+      </section>` : ""}${kin.length ? `
+      <section class="also kin">
+        <h2>${t.related(esc(c.sister.name))}</h2>
+        <ul>${kin.map((l) => `<li><a href="${esc(l.url)}">${esc(l.title)}</a></li>`).join("")}</ul>
       </section>` : ""}
     </div>
   </article>

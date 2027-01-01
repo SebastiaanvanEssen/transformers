@@ -76,3 +76,16 @@ test("Engelse pagina's zijn vertaald en verwijzen naar de Nederlandse tegenhange
   }
   assert.match(renderEpisode({ ...o, translations: {} }, 0), /<div lang="nl">/);
 });
+test("linkt naar de andere podcastsite zodra die bereikbaar is, anders naar Spotify", async () => {
+  const related = JSON.parse(await readFile(new URL("../related.json", import.meta.url), "utf8"));
+  const site = config.sister.siteUrl, slug = episodes[0].slug, there = `${site}afleveringen/${related[slug][0].slug}/`;
+  const o = { config, episodes, related, year: 2026 };
+  const on = { ...o, sister: [site, there] };
+  for (const render of [renderPage, renderAbout]) {
+    assert.ok(render(on).includes(`href="${site}"`));
+    assert.ok(!render(o).includes(site) && render(o).includes(config.sister.spotify));
+  }
+  assert.ok(renderEpisode(on, 0).includes(`href="${there}"`));
+  assert.ok(!renderEpisode(o, 0).includes(site));
+  assert.ok(renderPage({ ...on, lang: "en" }).includes(`href="${site}en/"`));
+});

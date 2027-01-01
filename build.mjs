@@ -9,7 +9,7 @@ import sharp from "sharp";
 import config from "./site.config.mjs";
 import { parseFeed } from "./src/feed.mjs";
 import { findLinks } from "./src/platforms.mjs";
-import { PATHS, renderAbout, renderEpisode, renderPage } from "./src/page.mjs";
+import { PATHS, relatedEpisodes, renderAbout, renderEpisode, renderPage } from "./src/page.mjs";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 
@@ -55,6 +55,18 @@ async function image(url, size, type = "webp") {
   }
 }
 
+// Alleen naar de andere podcastsite linken als die bereikbaar is, en alleen naar pagina's die daar bestaan
+try {
+  const map = (await get(new URL("sitemap.xml", config.sister.siteUrl), process.env.FEED_FILE ? 1 : 3)).toString("utf8");
+  const urls = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (!urls.includes(config.sister.siteUrl)) throw new Error("geen geldige sitemap");
+  state.sister = urls;
+} catch (e) {
+  console.warn(`${config.sister.name}: ${e.message}`);
+}
+await writeFile(".cache/state.json", JSON.stringify(state));
+const sister = state.sister;
+
 const coverArt = await image(cover, 640);
 const og = await image(cover, 1200, "jpg");
 const fallback = await image(cover, 400);
@@ -79,7 +91,8 @@ await copyFile("node_modules/@fontsource-variable/inter/files/inter-latin-wght-n
 // Versiecode in de links, zodat browsers na een wijziging nooit oude opmaak tonen
 const v = "?v=" + createHash("sha256").update(await readFile("src/style.css")).update(await readFile("src/app.js")).digest("hex").slice(0, 8);
 const translations = JSON.parse(await readFile("translations/en.json", "utf8"));
-const page = { v, config, links, translations, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
+const related = JSON.parse(await readFile("related.json", "utf8"));
+const page = { v, sister, related, config, links, translations, episodes, cover: coverArt, og, logo, year: new Date().getFullYear() };
 const write = async (path, html) => { await mkdir(`dist/${path}`, { recursive: true }); await writeFile(`dist/${path}index.html`, html); };
 for (const lang of ["nl", "en"]) {
   const x = { ...page, lang }, paths = PATHS[lang];
@@ -102,5 +115,6 @@ for (const id of ["spotify", "apple", "youtube", "deezer"]) {
   const missing = episodes.filter((e) => !links[e.slug][id]).map((e) => e.slug);
   console.log(`Links ${id}: ${episodes.length - missing.length} van ${episodes.length}${missing.length ? `, ontbreekt: ${missing.join(", ")}` : ""}`);
 }
+console.log(`Links naar ${config.sister.name}: ${sister ? `website, ${episodes.filter((e) => relatedEpisodes(page, e.slug).length).length} afleveringen met verwante gesprekken` : "Spotify (website nog niet bereikbaar)"}`);
 const todo = episodes.filter((e) => !translations[e.slug]).map((e) => e.slug);
 console.log(todo.length ? `::warning::Engelse vertaling ontbreekt: ${todo.join(", ")}` : "Engelse vertaling: compleet");

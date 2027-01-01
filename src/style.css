@@ -93,6 +93,12 @@ details p { max-width: 44rem; padding-bottom: 1.25rem; }
 .body .also p { display: flex; flex-wrap: wrap; gap: .625rem; }
 .pill { display: inline-flex; align-items: center; min-height: 44px; padding: .375rem 1.25rem; border: 1px solid #767676; border-radius: 999px; color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .pill:hover { border-color: var(--magenta); color: var(--magenta-dark); }
+.kin ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .625rem; }
+.kin a { color: var(--magenta-dark); text-underline-offset: 3px; }
+.sister { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.sister div { max-width: 44rem; }
+.sister h2 { margin-bottom: .75rem; }
+.sister .btn { margin-top: 1.25rem; }
 .near { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
 .near div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem 3rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
 .near div a { color: var(--ink); font-weight: 700; line-height: 1.4; text-decoration: none; }

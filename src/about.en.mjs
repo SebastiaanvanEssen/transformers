@@ -22,6 +22,7 @@ export const aboutEn = {
       ["How long is an episode and how often are they released?", () => "Most episodes last 30 to 45 minutes. There is no fixed schedule. Follow the podcast in your app and new episodes will appear automatically."],
       ["We are bringing IT and OT together. Which episode fits?", (link) => `Start with ${link("Cosun", "the conversation with agricultural cooperative Cosun")}, which focuses on exactly that move.`],
       ["I work as an interim CIO. Is there an episode for me?", (link) => `Yes: ${link("interim CIO", "the conversation about how the interim CIO balances reform and transition")}. If you are facing a merger, also listen to ${link("Wijdeveld", "CIO Sjourd Wijdeveld")} on bringing a metal packaging company together.`],
+      ["Do you also have episodes about cybersecurity?", (link, sister) => `Yes, for example with ${link("krijgsmacht", "the CISO of the Dutch defence organisation's Materiel and IT Command")} and with ${link("leeuwendeel", "Patric Versteeg, CISO at Viterra")}. Our podcast ${sister("Safeguards")} is entirely about security and risk management. Its episodes are in Dutch.`],
       ["Is the podcast advertising for T-Systems?", () => "T-Systems Netherlands makes and pays for the podcast, but the approach is journalistic. We do not promote any vendors, including ourselves. Guests are free to say which technology they work with."],
     ]],
     ["Being a guest", [
