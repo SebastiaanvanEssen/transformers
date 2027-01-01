@@ -89,6 +89,8 @@ test("linkt naar een andere podcastsite zodra die bereikbaar is, anders naar Spo
   }
   assert.ok(renderEpisode(on, 0).includes(`href="${there}"`));
   assert.ok(!renderEpisode(o, 0).includes(site));
+  const http = (u) => u.replace("https:", "http:");
+  assert.ok(renderEpisode({ ...o, sisters: { [name]: [http(site), http(there)] } }, 0).includes(`href="${http(there)}"`));
   assert.ok(renderPage({ ...on, lang: "en" }).includes(`href="${site}en/"`));
   for (const list of Object.values(related)) for (const y of list) assert.ok(y.nl && y.en && config.sisters.some((s) => s.name === y.site));
 });

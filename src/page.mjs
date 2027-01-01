@@ -25,14 +25,15 @@ export const localize = (episodes, lang, translations = {}) => lang === "nl" ? e
   const t = translations[e.slug];
   return t ? { ...e, title: t.title, text: t.text, audioLang: t.audio, original: e.title } : { ...e, untranslated: true, original: e.title };
 });
+const sisterBase = ({ siteUrl, name }, sisters) => sisters[name]?.includes(siteUrl) ? siteUrl : siteUrl.replace("https:", "http:");
 // Link naar de andere podcast: de eigen website als die bereikbaar is, anders Spotify
 const sisterLink = ({ c, t, lang, sisters = {} }, name) => {
   const s = c.sisters.find((y) => y.name === name);
-  return sisters[name] ? { url: s.siteUrl + PATHS[lang].home, label: t.visitSite(name) } : { url: s.spotify, label: t.listenSpotify(name) };
+  return sisters[name] ? { url: sisterBase(s, sisters) + PATHS[lang].home, label: t.visitSite(name) } : { url: s.spotify, label: t.listenSpotify(name) };
 };
 // Verwante afleveringen op de andere sites, voor zover die pagina's daar bestaan
 export const relatedEpisodes = ({ config, sisters = {}, related = {}, lang = "nl" }, slug) => (related[slug] ?? [])
-  .map((r) => ({ site: r.site, title: r[lang], url: config.sisters.find((s) => s.name === r.site).siteUrl + PATHS[lang].episode(r.slug) }))
+  .map((r) => ({ site: r.site, title: r[lang], url: sisterBase(config.sisters.find((s) => s.name === r.site), sisters) + PATHS[lang].episode(r.slug) }))
   .filter((r) => sisters[r.site]?.includes(r.url));
 const textLang = (e) => e.untranslated ? ' lang="nl"' : e.foreign ? ' lang="en"' : "";
 const context = (o, kind, slug) => {

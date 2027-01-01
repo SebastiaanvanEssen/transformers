@@ -55,16 +55,21 @@ async function image(url, size, type = "webp") {
   }
 }
 
-// Alleen naar een andere podcastsite linken als die bereikbaar is, en alleen naar pagina's die daar bestaan
+// Alleen naar een andere podcastsite linken als die bereikbaar is, en alleen naar pagina's die daar bestaan.
+// Werkt https nog niet (nieuw domein), dan tijdelijk via http.
 const sisters = (state.sisters ??= {});
 for (const { name, siteUrl } of config.sisters) {
-  try {
-    const map = (await get(new URL("sitemap.xml", siteUrl), process.env.FEED_FILE ? 1 : 3)).toString("utf8");
-    const urls = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    if (!urls.includes(siteUrl)) throw new Error("geen geldige sitemap");
-    sisters[name] = urls;
-  } catch (e) {
-    console.warn(`${name}: ${e.message}`);
+  for (const base of [siteUrl, siteUrl.replace("https:", "http:")]) {
+    if (base !== siteUrl && sisters[name]?.includes(siteUrl)) break;
+    try {
+      const map = (await get(new URL("sitemap.xml", base), process.env.FEED_FILE ? 1 : 2)).toString("utf8");
+      const urls = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+      if (!urls.includes(siteUrl)) throw new Error("geen geldige sitemap");
+      sisters[name] = urls.map((u) => u.replace(siteUrl, base));
+      break;
+    } catch (e) {
+      console.warn(`${name}: ${e.message}`);
+    }
   }
 }
 delete state.sister;
@@ -118,7 +123,7 @@ for (const id of ["spotify", "apple", "youtube", "deezer"]) {
   const missing = episodes.filter((e) => !links[e.slug][id]).map((e) => e.slug);
   console.log(`Links ${id}: ${episodes.length - missing.length} van ${episodes.length}${missing.length ? `, ontbreekt: ${missing.join(", ")}` : ""}`);
 }
-for (const { name } of config.sisters) console.log(`Links naar ${name}: ${sisters[name] ? "website" : "Spotify (website nog niet bereikbaar)"}`);
+for (const { name } of config.sisters) console.log(`Links naar ${name}: ${sisters[name] ? `website (${new URL(sisters[name][0]).protocol.slice(0, -1)})` : "Spotify (website nog niet bereikbaar)"}`);
 console.log(`Afleveringen met verwante gesprekken: ${episodes.filter((e) => relatedEpisodes(page, e.slug).length).length}`);
 const todo = episodes.filter((e) => !translations[e.slug]).map((e) => e.slug);
 console.log(todo.length ? `::warning::Engelse vertaling ontbreekt: ${todo.join(", ")}` : "Engelse vertaling: compleet");
