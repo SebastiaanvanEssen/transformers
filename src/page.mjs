@@ -21,32 +21,33 @@ const upTo = (path) => "../".repeat(path.split("/").length - 1);
 const aboutPages = { nl: about, en: aboutEn };
 
 // Zet de vertaling over de aflevering heen; zonder vertaling blijft de Nederlandse tekst staan
-export const localize = (episodes, lang, translations = {}) => lang === "nl" ? episodes : episodes.map((e) => {
+export const localize = (episodes, lang, translations = {}) => lang === "nl" ? episodes.map((e) => translations[e.slug]?.audio === "en" ? { ...e, audioLang: "en", foreign: true } : e) : episodes.map((e) => {
   const t = translations[e.slug];
   return t ? { ...e, title: t.title, text: t.text, audioLang: t.audio, original: e.title } : { ...e, untranslated: true, original: e.title };
 });
 // Link naar de andere podcast: de eigen website als die bereikbaar is, anders Spotify
-const sisterLink = ({ c, t, lang, sister }) => sister
-  ? { url: c.sister.siteUrl + PATHS[lang].home, label: t.visitSite(c.sister.name) }
-  : { url: c.sister.spotify, label: t.listenSpotify(c.sister.name) };
-// Verwante afleveringen op de andere site, voor zover die pagina's daar bestaan
-export const relatedEpisodes = ({ config, sister, related = {}, lang = "nl" }, slug) => (related[slug] ?? [])
-  .map((r) => ({ title: r[lang], url: config.sister.siteUrl + PATHS[lang].episode(r.slug) }))
-  .filter((r) => sister?.includes(r.url));
-const nlAttr = (e) => e.untranslated ? ' lang="nl"' : "";
+const sisterLink = ({ c, t, lang, sisters = {} }, name) => {
+  const s = c.sisters.find((y) => y.name === name);
+  return sisters[name] ? { url: s.siteUrl + PATHS[lang].home, label: t.visitSite(name) } : { url: s.spotify, label: t.listenSpotify(name) };
+};
+// Verwante afleveringen op de andere sites, voor zover die pagina's daar bestaan
+export const relatedEpisodes = ({ config, sisters = {}, related = {}, lang = "nl" }, slug) => (related[slug] ?? [])
+  .map((r) => ({ site: r.site, title: r[lang], url: config.sisters.find((s) => s.name === r.site).siteUrl + PATHS[lang].episode(r.slug) }))
+  .filter((r) => sisters[r.site]?.includes(r.url));
+const textLang = (e) => e.untranslated ? ' lang="nl"' : e.foreign ? ' lang="en"' : "";
 const context = (o, kind, slug) => {
   const lang = o.lang ?? "nl", path = pathOf(lang, kind, slug), t = STRINGS[lang];
   const base = upTo(path);
   return { ...o, lang, t, kind, slug, path, base, c: { ...o.config, ...(lang === "en" && o.config.en) }, home: base + PATHS[lang].home || "./", episodeUrl: (e) => base + PATHS[lang].episode(e.slug), episodes: localize(o.episodes, lang, o.translations) };
 };
 
-const meta = (e, t) => `<p class="meta"><time datetime="${e.date.toISOString()}">${t.day.format(e.date)}</time>${e.seconds ? `<span>${Math.max(1, Math.round(e.seconds / 60))} ${t.minutes}</span>` : ""}${e.audioLang ? `<span>${t.spoken[e.audioLang]}</span>` : ""}</p>`;
+const meta = (e, t) => `<p class="meta"><time datetime="${e.date.toISOString()}">${t.day.format(e.date)}</time>${e.seconds ? `<span>${Math.max(1, Math.round(e.seconds / 60))} ${t.minutes}</span>` : ""}${t.spoken[e.audioLang] ? `<span>${t.spoken[e.audioLang]}</span>` : ""}</p>`;
 const playButton = (e, base, t) => `<a class="btn play" href="${esc(e.audio)}" data-seconds="${e.seconds}" data-title="${esc(e.title)}"${e.art ? ` data-art="${base}${esc(e.art)}"` : ""} aria-label="${t.listen}: ${esc(e.title)}">${play}<span class="label">${t.listen}</span></a>`;
 
 const episode = (x) => (e, i) => `
       <li class="ep" id="${esc(e.slug)}">
         <a class="art" href="${x.episodeUrl(e)}" tabindex="-1" aria-hidden="true">${art(e.art && x.base + e.art, 400, i > 2 ? 'loading="lazy"' : "")}</a>
-        <div class="body"${nlAttr(e)}>
+        <div class="body"${textLang(e)}>
           ${meta(e, x.t)}
           <h3><a href="${x.episodeUrl(e)}">${esc(e.title)}</a></h3>
           ${e.text.map((p) => `<p>${esc(p)}</p>`).join("\n          ")}
@@ -144,7 +145,7 @@ export function renderPage(o) {
   const description = `${c.lead} ${c.intro}`;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "PodcastSeries",
-    name: c.title, description, url: String(new URL(x.path, c.siteUrl)), inLanguage: "nl", webFeed: c.feedUrl,
+    name: c.title, description, url: String(new URL(x.path, c.siteUrl)), inLanguage: c.languages ?? "nl", webFeed: c.feedUrl,
     ...(og && { image: String(new URL(og, c.siteUrl)) }),
     publisher: { "@type": "Organization", name: "T-Systems Nederland", url: c.companyUrl },
     sameAs: c.platforms.map((p) => p.url),
@@ -160,10 +161,9 @@ export function renderPage(o) {
     </ol>
   </section>
   <section class="wrap sister">
-    <div>
-      <h2>${t.sister.replace("T-Systems", `<span class="nb">T-Systems</span>`)}: ${esc(c.sister.name)}</h2>
-      <p>${esc(aboutPages[x.lang].others.find((p) => p.name === c.sister.name).text)}</p>
-      <p><a class="btn" href="${esc(sisterLink(x).url)}">${esc(sisterLink(x).label)}</a></p>
+    <h2>${t.sister.replace("T-Systems", `<span class="nb">T-Systems</span>`)}</h2>
+    <div class="cols">${aboutPages[x.lang].others.map((p) => `
+      <div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p><a class="btn" href="${esc(sisterLink(x, p.name).url)}">${esc(sisterLink(x, p.name).label)}</a></p></div>`).join("")}
     </div>
   </section>`);
 }
@@ -177,8 +177,7 @@ export function renderAbout(o) {
     if (!e) console.warn(`Pagina Over: geen aflevering gevonden voor "${match}"`);
     return e ? `<a href="${x.episodeUrl(e)}">${esc(label)}</a>` : esc(label);
   };
-  const own = sisterLink(x);
-  const sister = (label) => `<a href="${esc(own.url)}">${esc(label)}</a>`;
+  const sister = (name, label = name) => `<a href="${esc(sisterLink(x, name).url)}">${esc(label)}</a>`;
   return layout(x, { title: a.metaTitle, description: a.metaDescription }, `${hero(a.heading, a.lead, a.intro, o.cover, base)}
   <div class="wrap about">
     <section class="cols">${a.blocks.map((b) => `
@@ -199,7 +198,7 @@ export function renderAbout(o) {
     <section>
       <h2>${esc(a.othersTitle)}</h2>
       <div class="cols">${a.others.map((p) => `
-        <div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p>${p.name === x.c.sister.name ? sister(own.label) : `<a href="${esc(p.url)}">${t.listenSpotify(esc(p.name))}</a>`}</p></div>`).join("")}
+        <div><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p>${sister(p.name, sisterLink(x, p.name).label)}</p></div>`).join("")}
       </div>
       <p><a class="btn" href="${esc(a.overviewUrl)}">${t.allPodcasts}</a></p>
     </section>
@@ -243,7 +242,7 @@ export function renderEpisode(o, index) {
     <div class="art">${art(e.artLarge ? base + e.artLarge : null, 800)}</div>
     <div class="body">
       ${meta(e, t)}
-      <div${nlAttr(e)}>
+      <div${textLang(e)}>
       <h1>${esc(e.title)}</h1>
       ${e.text.map((p) => `<p>${esc(p)}</p>`).join("\n      ")}
       </div>${renamed ? `
@@ -254,8 +253,8 @@ export function renderEpisode(o, index) {
         <p>${found.map((l) => `<a class="pill" href="${esc(l.url)}">${esc(l.name)}</a>`).join("")}</p>
       </section>` : ""}${kin.length ? `
       <section class="also kin">
-        <h2>${t.related(esc(c.sister.name))}</h2>
-        <ul>${kin.map((l) => `<li><a href="${esc(l.url)}">${esc(l.title)}</a></li>`).join("")}</ul>
+        <h2>${t.related}</h2>
+        <ul>${kin.map((l) => `<li><a href="${esc(l.url)}">${esc(l.title)}</a> <span>${esc(l.site)}</span></li>`).join("")}</ul>
       </section>` : ""}
     </div>
   </article>

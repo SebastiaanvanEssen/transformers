@@ -25,6 +25,7 @@ export const about = {
       ["Wij brengen IT en OT samen. Welke aflevering past daarbij?", (link) => `Begin met ${link("Cosun", "het gesprek met agri-coöperatie Cosun")}. Daarin staat precies die beweging centraal.`],
       ["Ik werk als interim-CIO. Is er een aflevering voor mij?", (link) => `Ja: ${link("interim CIO", "het gesprek over de interim-CIO als hervormer en tussenpaus")}. Sta je voor een fusie, luister dan ook naar ${link("Wijdeveld", "CIO Sjourd Wijdeveld")} over het samenvoegen van een metaalverpakkingsbedrijf.`],
       ["Hebben jullie ook afleveringen over cybersecurity?", (link, sister) => `Ja, bijvoorbeeld met ${link("krijgsmacht", "de CISO van het Commando Materieel en IT van Defensie")} en met ${link("leeuwendeel", "Patric Versteeg, CISO van Viterra")}. Onze podcast ${sister("Safeguards")} gaat volledig over security en risk management.`],
+      ["En over AI?", (link, sister) => `Zeker. Luister naar ${link("LOGEX", "het gesprek met LOGEX")} over AI in de zorg of naar ${link("Detecting Financial Crime", "Daniël Meel van ABN AMRO")} over het opsporen van fraude. In onze podcast ${sister("AI on Air")} staat AI-transformatie in elke aflevering centraal.`],
       ["Is de podcast reclame voor T-Systems?", () => "T-Systems Nederland maakt en betaalt de podcast, maar de insteek is journalistiek. We promoten geen leveranciers, ook onszelf niet. Gasten mogen wel vertellen met welke technologie ze werken."],
     ]],
     ["Te gast zijn", [
@@ -41,7 +42,7 @@ export const about = {
   ],
   othersTitle: "Andere podcasts van T-Systems Nederland",
   others: [
-    { name: "AI on Air", text: "Data- en AI-leiders vertellen hoe zij AI van pilot naar dagelijkse praktijk brengen. Over wat werkt, wat tegenvalt en wat het vraagt van mens, data en organisatie.", url: "https://open.spotify.com/show/5e4LSfmCBC5Iy5oBXOz0hs" },
+    { name: "AI on Air", text: "Data- en AI-leiders vertellen hoe zij AI van pilot naar dagelijkse praktijk brengen. Over wat werkt, wat tegenvalt en wat het vraagt van mens, data en organisatie." },
     { name: "Safeguards", text: "Leiders in security en risk management vertellen hoe zij koers houden in een tijd van geopolitieke spanning en AI. Over cyberrisico, weerbaarheid en digitale soevereiniteit, en de keuzes die daarbij horen." },
   ],
   overviewUrl: "https://www.t-systems.com/nl/nl/insights/newsroom/podcasts",

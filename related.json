@@ -1,11 +1,13 @@
 {
   "hoe-organiseer-je-security-binnen-de-snel-opschalende-krijgsmacht": [
     {
+      "site": "Safeguards",
       "slug": "de-ciso-als-dompteur-hoe-tem-je-geopolitieke-risicos",
       "nl": "De CISO als dompteur: hoe tem je geopolitieke risico's?",
       "en": "The CISO as lion tamer: how do you tame geopolitical risks?"
     },
     {
+      "site": "Safeguards",
       "slug": "security-en-schaalbaarheid-ciso-lessen-van-hans-peter-van-riemsdijk-mediq",
       "nl": "Security en schaalbaarheid: CISO-lessen van Hans-Peter van Riemsdijk (Mediq)",
       "en": "Security and scalability: CISO lessons from Hans-Peter van Riemsdijk (Mediq)"
@@ -13,11 +15,13 @@
   ],
   "het-leeuwendeel-van-de-cisos-hoort-niet-in-de-board": [
     {
+      "site": "Safeguards",
       "slug": "security-en-schaalbaarheid-ciso-lessen-van-hans-peter-van-riemsdijk-mediq",
       "nl": "Security en schaalbaarheid: CISO-lessen van Hans-Peter van Riemsdijk (Mediq)",
       "en": "Security and scalability: CISO lessons from Hans-Peter van Riemsdijk (Mediq)"
     },
     {
+      "site": "Safeguards",
       "slug": "de-ciso-als-dompteur-hoe-tem-je-geopolitieke-risicos",
       "nl": "De CISO als dompteur: hoe tem je geopolitieke risico's?",
       "en": "The CISO as lion tamer: how do you tame geopolitical risks?"
@@ -25,13 +29,21 @@
   ],
   "detecting-financial-crime-zo-innoveren-daniel-meel-en-zijn-team": [
     {
+      "site": "Safeguards",
       "slug": "informatiebeveiliging-in-de-pensioensector-een-gesprek-met-coen-postma-ciso-bij-mn",
       "nl": "Informatiebeveiliging in de pensioensector: een gesprek met Coen Postma, CISO bij MN",
       "en": "Information security in the pension sector: a conversation with Coen Postma, CISO at MN"
+    },
+    {
+      "site": "AI on Air",
+      "slug": "zo-dirigeert-oud-musicus-daan-de-ns-naar-ai-excellentie",
+      "nl": "Zo dirigeert oud-musicus Daan de NS naar AI-excellentie",
+      "en": "How former musician Daan is conducting Dutch Railways towards AI excellence"
     }
   ],
   "waarom-rotterdam-zijn-burger-een-datasoevereine-portemonnee-biedt": [
     {
+      "site": "Safeguards",
       "slug": "digitale-autonomie-begint-bij-je-kroonjuwelen",
       "nl": "'Digitale autonomie begint bij je kroonjuwelen'",
       "en": "‘Digital autonomy starts with your crown jewels’"
@@ -39,9 +51,34 @@
   ],
   "zo-ontsloot-vion-zijn-innovatiepotentieel-met-it": [
     {
+      "site": "Safeguards",
       "slug": "security-en-schaalbaarheid-ciso-lessen-van-hans-peter-van-riemsdijk-mediq",
       "nl": "Security en schaalbaarheid: CISO-lessen van Hans-Peter van Riemsdijk (Mediq)",
       "en": "Security and scalability: CISO lessons from Hans-Peter van Riemsdijk (Mediq)"
+    }
+  ],
+  "zien-wij-de-opkomst-van-mini-robots-over-het-hoofd": [
+    {
+      "site": "AI on Air",
+      "slug": "99-99-isnt-good-enough-prof-stratis-gavves-on-physical-ai-and-trustworthy-robots",
+      "nl": "99.99% isn't good enough: Prof. Stratis Gavves on physical AI and trustworthy robots",
+      "en": "99.99% isn't good enough: Prof. Stratis Gavves on physical AI and trustworthy robots"
+    }
+  ],
+  "wat-moet-de-overheid-met-ai-quantum-en-de-blockchain": [
+    {
+      "site": "AI on Air",
+      "slug": "ai-bij-het-knmi-van-twijfel-naar-vertrouwen",
+      "nl": "AI bij het KNMI: van twijfel naar vertrouwen",
+      "en": "AI at KNMI: from doubt to trust"
+    }
+  ],
+  "zo-leiden-de-nederlandse-spoorwegen-innovatie-in-goede-banen": [
+    {
+      "site": "AI on Air",
+      "slug": "zo-dirigeert-oud-musicus-daan-de-ns-naar-ai-excellentie",
+      "nl": "Zo dirigeert oud-musicus Daan de NS naar AI-excellentie",
+      "en": "How former musician Daan is conducting Dutch Railways towards AI excellence"
     }
   ]
 }

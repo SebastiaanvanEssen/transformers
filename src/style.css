@@ -96,7 +96,7 @@ details p { max-width: 44rem; padding-bottom: 1.25rem; }
 .kin ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .625rem; }
 .kin a { color: var(--magenta-dark); text-underline-offset: 3px; }
 .sister { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
-.sister div { max-width: 44rem; }
+.kin span { color: var(--muted); font-size: .9375rem; white-space: nowrap; }
 .sister h2 { margin-bottom: .75rem; }
 .sister .btn { margin-top: 1.25rem; }
 .near { padding-bottom: clamp(2.5rem, 5vw, 4rem); }

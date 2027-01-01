@@ -76,16 +76,19 @@ test("Engelse pagina's zijn vertaald en verwijzen naar de Nederlandse tegenhange
   }
   assert.match(renderEpisode({ ...o, translations: {} }, 0), /<div lang="nl">/);
 });
-test("linkt naar de andere podcastsite zodra die bereikbaar is, anders naar Spotify", async () => {
+test("linkt naar een andere podcastsite zodra die bereikbaar is, anders naar Spotify", async () => {
   const related = JSON.parse(await readFile(new URL("../related.json", import.meta.url), "utf8"));
-  const site = config.sister.siteUrl, slug = episodes[0].slug, there = `${site}afleveringen/${related[slug][0].slug}/`;
+  const slug = episodes[0].slug, r = related[slug][0];
+  const { name, siteUrl: site, spotify } = config.sisters.find((s) => s.name === r.site);
+  const there = `${site}afleveringen/${r.slug}/`;
   const o = { config, episodes, related, year: 2026 };
-  const on = { ...o, sister: [site, there] };
+  const on = { ...o, sisters: { [name]: [site, there] } };
   for (const render of [renderPage, renderAbout]) {
     assert.ok(render(on).includes(`href="${site}"`));
-    assert.ok(!render(o).includes(site) && render(o).includes(config.sister.spotify));
+    assert.ok(!render(o).includes(site) && render(o).includes(spotify));
   }
   assert.ok(renderEpisode(on, 0).includes(`href="${there}"`));
   assert.ok(!renderEpisode(o, 0).includes(site));
   assert.ok(renderPage({ ...on, lang: "en" }).includes(`href="${site}en/"`));
+  for (const list of Object.values(related)) for (const y of list) assert.ok(y.nl && y.en && config.sisters.some((s) => s.name === y.site));
 });
